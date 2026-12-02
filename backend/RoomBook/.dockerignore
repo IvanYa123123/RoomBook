@@ -1,0 +1,14 @@
+.git
+.gitignore
+.bundle
+Gemfile.lock
+log/*
+tmp/*
+storage/*
+test/
+README.md
+setup.sh
+setup.bat
+Dockerfile
+docker-compose.yml
+.dockerignore

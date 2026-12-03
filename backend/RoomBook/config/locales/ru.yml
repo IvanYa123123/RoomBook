@@ -9,6 +9,7 @@ ru:
     attributes:
       user:
         email: E-mail
+        phone: Номер телефона
         first_name: Имя
         last_name: Фамилия
         password: Пароль

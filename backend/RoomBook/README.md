@@ -88,7 +88,7 @@ Body: `{ email, password, passwordConfirmation, firstName, lastName, role }`
 Ответ `201`: `{ token, user }`.
 - `POST /api/v1/login`
 Body: `{ email, password }`.
-Ответ `200`: `{ token, user: { id, email, firstName, lastName, fullName, role } }`.
+Ответ `200`: `{ token, user: { id, email, firstName, lastName, fullName, phone, role } }`.
 - `GET /api/v1/hotels`
 Query: `city` (или `destination`), `check_in` (или `checkIn`),
 `check_out` (или `checkOut`), `guests` (или `guestsCount`),

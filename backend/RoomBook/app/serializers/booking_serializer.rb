@@ -30,6 +30,7 @@ class BookingSerializer < BaseSerializer
         id: booking.user.id,
         fullName: booking.user.full_name,
         email: booking.user.email,
+        phone: booking.user.phone,
         firstName: booking.user.first_name
       }
     end

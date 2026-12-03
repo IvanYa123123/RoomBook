@@ -6,6 +6,7 @@ class UserSerializer < BaseSerializer
       firstName: user.first_name,
       lastName: user.last_name,
       fullName: user.full_name,
+      phone: user.phone,
       role: user.role
     }
   end

@@ -8,10 +8,15 @@ class User < ApplicationRecord
   has_many :reviews,  dependent: :destroy
 
   normalizes :email, with: ->(email) { email.to_s.strip.downcase }
+  normalizes :phone, with: ->(phone) { phone.to_s.strip.presence }
 
   validates :email, presence: true,
                     uniqueness: { case_sensitive: false },
                     format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :phone, allow_blank: true,
+                    length: { maximum: 20 },
+                    format: { with: /\A\+7 \d{3} \d{3} \d{2} \d{2}\z/,
+                              message: "должен быть в формате +7 999 999 99 99" }
   validates :first_name, presence: true, length: { maximum: 60 }
   validates :last_name, length: { maximum: 60 }, allow_blank: true
   validates :password, length: { minimum: 8 }, allow_nil: true

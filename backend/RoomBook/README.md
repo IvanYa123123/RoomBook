@@ -83,8 +83,8 @@ bin/rails test
 ### Публичные эндпоинты
 
 - `POST /api/v1/signup`
-Body: `{ email, password, passwordConfirmation, firstName, lastName, role }`
-`role`: `guest` | `host` (по умолчанию `guest`).
+Body: `{ email, password, passwordConfirmation, firstName, lastName, phone, role }`
+`role`: `guest` | `host` (по умолчанию `guest`). `phone` необязателен, формат `+7 999 999 99 99`.
 Ответ `201`: `{ token, user }`.
 - `POST /api/v1/login`
 Body: `{ email, password }`.
@@ -120,6 +120,7 @@ Body: `{ rating, body }`. Доступно только после заверш�
 ### Прочее
 
 - `GET /api/v1/me` — текущий пользователь по токену.
+- `PATCH /api/v1/me` — обновление профиля (`firstName`/`first_name`, `lastName`/`last_name`, `email`, `phone`); пустые `lastName`/`phone` очищают поле, `role`/`api_token`/`password` игнорируются.
 - `DELETE /api/v1/logout` — идемпотентный, всегда `204`.
 
 ## Формат ошибок

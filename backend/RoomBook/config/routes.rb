@@ -5,6 +5,7 @@ Rails.application.routes.draw do
       post   "login",  to: "auth#login"
       delete "logout", to: "auth#logout"
       get    "me",     to: "auth#me"
+      patch  "me",     to: "auth#update_me"
 
       resources :hotels, only: %i[index show] do
         resources :bookings, only: %i[create]

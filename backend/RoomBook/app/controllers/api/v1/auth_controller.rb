@@ -8,6 +8,7 @@ module Api
           password_confirmation: param_any(:password_confirmation, :passwordConfirmation) || params[:password],
           first_name: param_any(:first_name, :firstName),
           last_name: param_any(:last_name, :lastName),
+          phone: param_any(:phone),
           role: param_any(:role).presence_in(%w[guest host]) || "guest"
         )
 
@@ -35,6 +36,31 @@ module Api
       def me
         return render(json: { error: "Требуется вход" }, status: :unauthorized) unless current_user
         render json: { user: UserSerializer.call(current_user) }
+      end
+
+      def update_me
+        return render(json: { error: "Требуется вход" }, status: :unauthorized) unless current_user
+
+        attrs = {}
+        {
+          first_name: %i[first_name firstName],
+          last_name: %i[last_name lastName],
+          email: %i[email],
+          phone: %i[phone]
+        }.each do |attr, keys|
+          next unless keys.any? { |key| params.key?(key) }
+
+          value = param_any(*keys)
+          attrs[attr] = value.is_a?(String) ? value.presence : value
+        end
+
+        if current_user.update(attrs)
+          render json: { user: UserSerializer.call(current_user) }
+        else
+          render_errors(current_user)
+        end
+      rescue ActiveRecord::RecordNotUnique
+        render json: { errors: ["E-mail уже занят"] }, status: :unprocessable_entity
       end
 
       def logout

@@ -24,22 +24,22 @@ end
 puts "== Пользователи =="
 guest = User.create!(
   email: "guest@fastbooking.ru", password: "password123", password_confirmation: "password123",
-  first_name: "Иван", last_name: "Петров", role: :guest
+  first_name: "Иван", last_name: "Петров", phone: "+7 999 111 22 33", role: :guest
 )
 
 guest2 = User.create!(
   email: "anna@fastbooking.ru", password: "password123", password_confirmation: "password123",
-  first_name: "Анна", last_name: "Смирнова", role: :guest
+  first_name: "Анна", last_name: "Смирнова", phone: "+7 999 222 33 44", role: :guest
 )
 
 host = User.create!(
   email: "host@fastbooking.ru", password: "password123", password_confirmation: "password123",
-  first_name: "Сергей", last_name: "Кузнецов", role: :host
+  first_name: "Сергей", last_name: "Кузнецов", phone: "+7 999 333 44 55", role: :host
 )
 
 host2 = User.create!(
   email: "host2@fastbooking.ru", password: "password123", password_confirmation: "password123",
-  first_name: "Марина", last_name: "Волкова", role: :host
+  first_name: "Марина", last_name: "Волкова", phone: "+7 999 444 55 66", role: :host
 )
 
 reviewers = [

@@ -121,4 +121,79 @@ class ApiTest < ActionDispatch::IntegrationTest
     post api_v1_hotel_bookings_path(hotel), params: { roomId: 1 }
     assert_response :unauthorized
   end
+
+  test "PATCH /api/v1/me updates profile fields" do
+    user = users(:guest_user)
+    patch api_v1_me_path, headers: auth_headers(user), params: {
+      firstName: "Пётр", lastName: "Иванов",
+      email: "petr@example.com", phone: "+7 999 123 45 67"
+    }
+    assert_response :success
+    json = JSON.parse(response.body)
+    assert_equal "Пётр", json["user"]["firstName"]
+    assert_equal "Иванов", json["user"]["lastName"]
+    assert_equal "petr@example.com", json["user"]["email"]
+    assert_equal "+7 999 123 45 67", json["user"]["phone"]
+  end
+
+  test "PATCH /api/v1/me clears phone with empty string or null" do
+    user = users(:guest_user)
+    user.update!(phone: "+7 999 111 22 33")
+    headers = auth_headers(user)
+
+    patch api_v1_me_path, headers: headers, params: { phone: "" }
+    assert_response :success
+    assert_nil JSON.parse(response.body)["user"]["phone"]
+    assert_nil user.reload.phone
+
+    user.update!(phone: "+7 999 111 22 33")
+    patch api_v1_me_path, headers: headers, params: { phone: nil }, as: :json
+    assert_response :success
+    assert_nil user.reload.phone
+  end
+
+  test "PATCH /api/v1/me rejects invalid phone" do
+    user = users(:guest_user)
+    patch api_v1_me_path, headers: auth_headers(user), params: { phone: "12345" }
+    assert_response :unprocessable_entity
+    json = JSON.parse(response.body)
+    assert_kind_of Array, json["errors"]
+    assert json["errors"].any? { |e| e.include?("+7 999 999 99 99") }
+  end
+
+  test "PATCH /api/v1/me rejects taken email" do
+    user = users(:guest_user)
+    patch api_v1_me_path, headers: auth_headers(user),
+          params: { email: users(:host_user).email }
+    assert_response :unprocessable_entity
+    assert JSON.parse(response.body)["errors"].any?
+    assert_equal "guest@example.com", user.reload.email
+  end
+
+  test "PATCH /api/v1/me without token returns 401" do
+    patch api_v1_me_path, params: { firstName: "Хакер" }
+    assert_response :unauthorized
+    assert_equal "Требуется вход", JSON.parse(response.body)["error"]
+  end
+
+  test "PATCH /api/v1/me clears last name with empty string" do
+    user = users(:guest_user)
+    patch api_v1_me_path, headers: auth_headers(user), params: { lastName: "" }
+    assert_response :success
+    assert_nil user.reload.last_name
+    assert_equal "Иван", JSON.parse(response.body)["user"]["fullName"]
+  end
+
+  test "PATCH /api/v1/me ignores role and api_token" do
+    user = users(:guest_user)
+    headers = auth_headers(user)
+    token = user.api_token
+
+    patch api_v1_me_path, headers: headers,
+          params: { role: "host", api_token: "hacked", firstName: user.first_name }
+    assert_response :success
+    user.reload
+    assert_equal "guest", user.role
+    assert_equal token, user.api_token
+  end
 end

@@ -27,6 +27,22 @@ class UserTest < ActiveSupport::TestCase
     assert_not user.valid?
   end
 
+  test "normalizes phone and allows blank" do
+    user = users(:guest_user)
+    user.update!(phone: "  +7 999 111 22 33  ")
+    assert_equal "+7 999 111 22 33", user.reload.phone
+
+    user.update!(phone: "")
+    assert_nil user.reload.phone
+  end
+
+  test "rejects phone with invalid format" do
+    user = users(:guest_user)
+    user.phone = "12345"
+    assert_not user.valid?
+    assert_includes user.errors[:phone], "должен быть в формате +7 999 999 99 99"
+  end
+
   test "role helpers" do
     assert users(:guest_user).guest?
     assert users(:host_user).host?
